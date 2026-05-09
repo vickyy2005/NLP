@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Multilingual POS Tagger</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="page-wrap">
+    <div class="container glass">
+        <h1>🌍 Multilingual POS Tagger</h1>
+        <p class="subtitle">Analyze parts of speech for Indian and global languages using Stanza NLP.</p>
+
+        <form method="POST" class="form-grid">
+            <div class="field-group">
+                <label for="language">Language</label>
+                <select id="language" name="language" required>
+                    {% for code, name in languages.items() %}
+                        <option value="{{ code }}" {% if code == selected_lang %}selected{% endif %}>{{ name }} ({{ code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field-group">
+                <label for="text">Input Text</label>
+                <textarea id="text" name="text" placeholder="Type your sentence here..." required>{{ text }}</textarea>
+            </div>
+
+            <button type="submit">Analyze POS Tags</button>
+        </form>
+
+        {% if error %}
+        <div class="error-box">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        {% if stats %}
+        <div class="stats-grid">
+            <div class="stat-card">
+                <p class="stat-label">Sentences</p>
+                <h3>{{ stats.total_sentences }}</h3>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Tokens</p>
+                <h3>{{ stats.total_tokens }}</h3>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Unique POS Tags</p>
+                <h3>{{ stats.unique_pos }}</h3>
+            </div>
+        </div>
+
+        <div class="tag-summary">
+            {% for tag, count in stats.top_tags %}
+                <span class="chip {{ tag }}">{{ tag }} · {{ count }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if result %}
+        <div class="result">
+            <h2>Tagged Output</h2>
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>#</th>
+                        <th>Word</th>
+                        <th>POS Tag</th>
+                    </tr>
+                    {% for item in result %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ item.word }}</td>
+                        <td><span class="tag-pill {{ item.pos }}">{{ item.pos }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>
